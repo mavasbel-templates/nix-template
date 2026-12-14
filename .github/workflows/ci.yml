@@ -1,0 +1,21 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+      - run: bash scripts/check_lock.sh
+      - run: nix flake check
+      - run: nix build
+      - run: ./result/bin/nix-template-hello
+      - run: nix develop --command hello --version
+      - run: bash scripts/check_secrets.sh
