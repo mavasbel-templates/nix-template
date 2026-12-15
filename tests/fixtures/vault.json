@@ -1,0 +1,11 @@
+{
+  "secret/app": {
+    "data": {
+      "data": { "api_token": "example-token-not-real", "port": 8080 },
+      "metadata": { "version": 1 }
+    }
+  },
+  "secret/other": {
+    "data": { "data": { "api_token": "example-token-not-real" }, "metadata": { "version": 1 } }
+  }
+}
