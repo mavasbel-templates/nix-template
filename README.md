@@ -15,6 +15,9 @@ SECRETS_FILE=tests/fixtures/secrets.env nix run .#secrets -- secret check API_TO
 ```
 
 Requires Nix 2.36+ with flakes enabled (`experimental-features = nix-command flakes`).
+Systems: `aarch64-darwin`, `aarch64-linux`, `x86_64-linux` (nixpkgs `nixos-26.11`, which
+drops `x86_64-darwin`). `nix flake check --all-systems` evaluates all three and builds
+the checks for the current system only.
 `flake.lock` pins the `nixpkgs` input; regenerate only with `nix flake lock`.
 
 ## Secrets
@@ -93,7 +96,7 @@ Every test name starts with its scenario ID and tier, e.g.
 ```sh
 bash scripts/check_lock.sh            # UC-NIX-01/UC-NIX-N1: flake.lock pinned
 bash tests/run.sh                     # four test tiers
-nix flake check                       # package, four tiers, no-secret-in-store check
+nix flake check --all-systems         # package, four tiers, no-secret-in-store check
 nix build && ./result/bin/nix-template-hello
 SECRETS_FILE=tests/fixtures/secrets.env nix run .#secrets -- secret check API_TOKEN
 nix develop --command hello --version
@@ -111,7 +114,7 @@ four test tiers carry every negative.
 test ! -e .env && docker run --rm -v "$PWD":/work -w /work \
   -e NIX_CONFIG='experimental-features = nix-command flakes' \
   nixos/nix@sha256:c6d705b3a31501522d4492c4c136d785618a593ea0f30a6be1cbf3e5d8e0fc90 \
-  sh -c 'nix flake check path:/work && nix build path:/work --out-link /tmp/result &&
+  sh -c 'nix flake check --all-systems path:/work && nix build path:/work --out-link /tmp/result &&
     SECRETS_FILE=tests/fixtures/secrets.env nix run path:/work#secrets -- secret check API_TOKEN'
 ```
 
